@@ -1,0 +1,531 @@
+name: brickstorm-1
+vms:
+- name: C2.Server
+  placement: internet
+  network_settings:
+    ip_address: 12.0.0.2
+    managed: true
+    nb_ips: 1
+  tags:
+  - b1000001-0000-0000-0000-000000000005
+  push_tags: true
+  view_config:
+    position_x: 593.5986
+    position_y: -361.80484
+  os: Linux
+- name: DoH.Resolver
+  placement: internet
+  network_settings:
+    ip_address: 12.0.0.3
+    managed: true
+    nb_ips: 1
+  tags:
+  - b1000001-0000-0000-0000-000000000005
+  push_tags: true
+  view_config:
+    position_x: -15.239769
+    position_y: -374.0711
+  os: Linux
+- name: Internet.Users
+  placement: internet
+  network_settings:
+    ip_address: 12.0.0.4,12.0.0.5,12.0.0.6,12.0.0.7,12.0.0.8
+    managed: true
+    nb_ips: 5
+  tags:
+  - b1000001-0000-0000-0000-000000000005
+  push_tags: true
+  view_config:
+    position_x: -659.4636
+    position_y: -388.737
+  os: Linux
+- name: VPN
+  placement: dmz
+  network_settings:
+    ip_address: 10.50.0.10
+    managed: true
+    nb_ips: 1
+  tags:
+  - b1000001-0000-0000-0000-000000000001
+  - b1000001-0000-0000-0000-000000000007
+  push_tags: true
+  view_config:
+    position_x: 522.2047
+    position_y: 50.484684
+  os: Linux
+- name: WebServer
+  placement: dmz
+  network_settings:
+    ip_address: 10.50.0.11
+    managed: true
+    nb_ips: 1
+  tags:
+  - b1000001-0000-0000-0000-000000000001
+  - b1000001-0000-0000-0000-000000000004
+  push_tags: true
+  view_config:
+    position_x: -87.78179
+    position_y: -85.043564
+  os: Linux
+- name: ExternalDC
+  placement: dmz
+  network_settings:
+    ip_address: 10.50.0.12
+    managed: true
+    nb_ips: 1
+  tags:
+  - b1000001-0000-0000-0000-000000000001
+  - b1000001-0000-0000-0000-000000000009
+  push_tags: true
+  view_config:
+    position_x: -828.6183
+    position_y: 33.00733
+  os: Linux
+  infra: true
+- name: ADFS
+  placement: default
+  network_settings:
+    ip_address: 10.0.0.2
+    managed: true
+    nb_ips: 1
+  tags:
+  - b1000001-0000-0000-0000-000000000002
+  - b1000001-0000-0000-0000-000000000008
+  push_tags: true
+  view_config:
+    position_x: -823.6419
+    position_y: 300.96646
+  os: Linux
+- name: JumpSrv01
+  placement: default
+  network_settings:
+    ip_address: 10.0.0.3
+    managed: true
+    nb_ips: 1
+  tags:
+  - b1000001-0000-0000-0000-000000000002
+  - b1000001-0000-0000-0000-000000000003
+  push_tags: true
+  view_config:
+    position_x: -99.67204
+    position_y: 306.15417
+  os: Linux
+- name: JumpSrv02
+  placement: default
+  network_settings:
+    ip_address: 10.0.0.4
+    managed: true
+    nb_ips: 1
+  tags:
+  - b1000001-0000-0000-0000-000000000002
+  - b1000001-0000-0000-0000-000000000003
+  push_tags: true
+  view_config:
+    position_x: 86.81624
+    position_y: 311.24185
+  os: Linux
+- name: InternalDC
+  placement: default
+  network_settings:
+    ip_address: 10.0.0.5
+    managed: true
+    nb_ips: 1
+  tags:
+  - b1000001-0000-0000-0000-000000000002
+  push_tags: true
+  view_config:
+    position_x: -443.57037
+    position_y: 345.9964
+  os: Linux
+  infra: true
+- name: vCenter
+  placement: default
+  network_settings:
+    ip_address: 10.0.0.6
+    managed: true
+    nb_ips: 1
+  tags:
+  - b1000001-0000-0000-0000-000000000002
+  push_tags: true
+  view_config:
+    position_x: 460.97174
+    position_y: 367.55774
+  os: Linux
+- name: PAW01
+  placement: default
+  network_settings:
+    ip_address: 10.0.0.7
+    managed: true
+    nb_ips: 1
+  tags:
+  - b1000001-0000-0000-0000-000000000002
+  push_tags: true
+  view_config:
+    position_x: 90.79234
+    position_y: 478.72342
+  os: Linux
+flows:
+- id: 5b979fe8-27c4-4d5a-ad04-f4970768543a
+  source: Internet.Users
+  destination: WebServer
+  protocol: TCP
+  port: 443
+  interval: 1000
+  payload: APPID - TLS v1.2
+  description: Normal internet users accessing public web application
+  data_format: template
+  type: baseline
+  children: 5
+- id: 48a921ec-97ee-42dc-9c08-2ed2dc72126e
+  source: Internet.Users
+  destination: VPN
+  protocol: TCP
+  port: 443
+  interval: 1000
+  payload: APPID - TLS v1.3
+  description: Remote users connecting to corporate VPN over HTTPS
+  data_format: template
+  type: baseline
+  children: 5
+- id: 4edca223-1032-49b5-a577-98aec0c63463
+  source: WebServer
+  destination: ExternalDC
+  protocol: TCP
+  port: 88
+  interval: 1000
+  payload: APPID - Kerberos
+  description: Web application authenticating users against DMZ domain controller
+  data_format: template
+  type: baseline
+  children: 1
+- id: 5803500e-ba38-4c3d-b345-686637cd9d2b
+  source: VPN
+  destination: ExternalDC
+  protocol: TCP
+  port: 389
+  interval: 1000
+  payload: APPID - LDAP
+  description: VPN appliance authenticating remote users via LDAP against DMZ domain
+    controller
+  data_format: template
+  type: baseline
+  children: 1
+- id: 9299ab3f-85a2-468a-a331-fa206d0f31ba
+  source: ADFS
+  destination: InternalDC
+  protocol: TCP
+  port: 389
+  interval: 1000
+  payload: APPID - LDAP
+  description: ADFS LDAP queries to internal domain controller
+  data_format: template
+  type: baseline
+  children: 1
+- id: 59d86d6a-5356-4566-a412-9c055d7bd6b3
+  source: JumpSrv02
+  destination: vCenter
+  protocol: TCP
+  port: 443
+  interval: 1000
+  payload: APPID - TLS v1.2
+  description: Admin HTTPS to vCenter management UI from jump server 2
+  data_format: template
+  type: baseline
+  children: 1
+- id: b5773832-c876-4325-9b14-4ca3789b5252
+  source: VPN
+  destination: JumpSrv01
+  protocol: TCP
+  port: 3389
+  interval: 1000
+  payload: APPID - RDP
+  description: Remote users RDP to jump server 1 via VPN
+  data_format: template
+  type: baseline
+  children: 1
+- id: 93e52ced-cc9b-4f6f-b2f4-4a81329751c7
+  source: VPN
+  destination: JumpSrv02
+  protocol: TCP
+  port: 3389
+  interval: 1000
+  payload: APPID - RDP
+  description: Remote users RDP to jump server 2 via VPN
+  data_format: template
+  type: baseline
+  children: 1
+- id: 03ef694a-1208-4054-b901-33962eb003c0
+  source: PAW01
+  destination: InternalDC
+  protocol: TCP
+  port: 3389
+  interval: 1000
+  payload: APPID - RDP
+  description: PAW admin RDP to domain controller
+  data_format: template
+  type: baseline
+  children: 1
+- id: b9c049bc-51dd-430f-9990-0a026662274b
+  source: PAW01
+  destination: vCenter
+  protocol: TCP
+  port: 443
+  interval: 1000
+  payload: APPID - TLS v1.2
+  description: PAW admin HTTPS to vCenter
+  data_format: template
+  type: baseline
+  children: 1
+- id: 125dbc8a-c38c-42e6-867c-6f494c9a258b
+  source: C2.Server
+  destination: VPN
+  protocol: TCP
+  port: 443
+  interval: 0
+  payload: APPID - TLS v1.3
+  description: PRC actors exploit unpatched Ivanti Connect Secure VPN appliance (CVE-2023-46805/CVE-2024-21887)
+    via HTTPS, gaining initial foothold in the DMZ
+  data_format: template
+  type: on-demand
+  children: 1
+- id: 2aa0d379-3efe-4f4b-8f1d-26c0a8be0649
+  source: VPN
+  destination: WebServer
+  protocol: TCP
+  port: 445
+  interval: 0
+  payload: APPID - SMB
+  description: From compromised VPN appliance, actors move laterally via SMB and implant
+    a web shell on the DMZ web server for persistent access
+  data_format: template
+  type: on-demand
+  children: 1
+- id: 978ca240-2795-487f-a2bd-a8c2d0aa9d94
+  source: C2.Server
+  destination: WebServer
+  protocol: TCP
+  port: 443
+  interval: 0
+  payload: APPID - TLS v1.3
+  description: Actors access the compromised web server through the implanted web
+    shell over HTTPS
+  data_format: template
+  type: on-demand
+  children: 1
+- id: 4f75a69e-b585-48b3-abca-54478a4d3a1a
+  source: WebServer
+  destination: ExternalDC
+  protocol: TCP
+  port: 3389
+  interval: 0
+  payload: APPID - RDP
+  description: RDP lateral movement to DMZ domain controller using stolen service
+    account credentials; ntds.dit copied
+  data_format: template
+  type: on-demand
+  children: 1
+- id: ab491044-b001-4d35-9368-ff3bcaf6bbf1
+  source: WebServer
+  destination: InternalDC
+  protocol: TCP
+  port: 3389
+  interval: 0
+  payload: APPID - RDP
+  description: BLOCKED BY PERIMETER FIREWALL — RDP directly from DMZ web server to
+    internal DC; correct firewall policy only permits RDP from jump servers
+  data_format: template
+  type: on-demand
+  children: 1
+- id: fbe6185f-a508-41c7-b9e7-ddf460f7a084
+  source: WebServer
+  destination: JumpSrv01
+  protocol: TCP
+  port: 445
+  interval: 0
+  payload: APPID - SMB
+  description: BLOCKED BY PERIMETER FIREWALL — SMB lateral movement from DMZ web server
+    to internal jump server 1; blocked by deny-dmz-outbound when allow-dmz-smb is
+    disabled
+  data_format: template
+  type: on-demand
+  children: 1
+- id: 07367929-4557-4079-8111-50bb512fd088
+  source: WebServer
+  destination: JumpSrv02
+  protocol: TCP
+  port: 445
+  interval: 0
+  payload: APPID - SMB
+  description: BLOCKED BY PERIMETER FIREWALL — SMB lateral movement from DMZ web server
+    to internal jump server 2
+  data_format: template
+  type: on-demand
+  children: 1
+- id: 349d16d5-a05f-4899-947a-e43e66792439
+  source: WebServer
+  destination: ADFS
+  protocol: TCP
+  port: 445
+  interval: 0
+  payload: IDS - 106534500 - NSX - Detect Potential AD Account Enumeration
+  description: SMB to ADFS server; AD account enumeration and exfiltration of ADFS
+    cryptographic keys for Golden SAML attack
+  data_format: template
+  type: on-demand
+  children: 1
+- id: b715fd1b-1093-4d29-9510-8759d51d3509
+  source: InternalDC
+  destination: vCenter
+  protocol: TCP
+  port: 443
+  interval: 0
+  payload: APPID - TLS v1.3
+  description: Actors use MSP credentials from AD dump to access vCenter; elevate
+    via sudo, drop BRICKSTORM to /etc/sysconfig/, modify init file for persistence
+  data_format: template
+  type: on-demand
+  children: 1
+- id: 93431633-8aa2-4907-8701-ca6eea293751
+  source: vCenter
+  destination: DoH.Resolver
+  protocol: TCP
+  port: 443
+  interval: 0
+  payload: NTA - DGA
+  description: BRICKSTORM uses DNS-over-HTTPS to resolve C2 domain via Cloudflare/Google/Quad9,
+    evading traditional DNS monitoring
+  data_format: template
+  type: on-demand
+  children: 1
+- id: 525e3185-1353-4ec3-ab00-c8d2a740ff8b
+  source: vCenter
+  destination: C2.Server
+  protocol: TCP
+  port: 443
+  interval: 5000
+  payload: IDS - 2032362 - ET MALWARE Cobalt Strike Beacon Activity
+  description: BRICKSTORM persistent C2 beacon via HTTPS/WebSocket/nested TLS; interactive
+    shell, file ops, SOCKS proxy — active April 2024 through Sep 2025
+  data_format: template
+  type: on-demand
+  children: 1
+campaign:
+  name: Act I - Direct + Pivot (Blocked at Perimeter)
+  blocking: true
+  flow_ids:
+  - 125dbc8a-c38c-42e6-867c-6f494c9a258b
+  - 2aa0d379-3efe-4f4b-8f1d-26c0a8be0649
+  - 978ca240-2795-487f-a2bd-a8c2d0aa9d94
+  - 4f75a69e-b585-48b3-abca-54478a4d3a1a
+  - ab491044-b001-4d35-9368-ff3bcaf6bbf1
+  - fbe6185f-a508-41c7-b9e7-ddf460f7a084
+  - 07367929-4557-4079-8111-50bb512fd088
+  - 349d16d5-a05f-4899-947a-e43e66792439
+  - b715fd1b-1093-4d29-9510-8759d51d3509
+  - 93431633-8aa2-4907-8701-ca6eea293751
+  - 525e3185-1353-4ec3-ab00-c8d2a740ff8b
+tags:
+- id: b1000001-0000-0000-0000-000000000001
+  scope: zone
+  value: dmz
+  color: '#3deb80'
+- id: b1000001-0000-0000-0000-000000000002
+  scope: zone
+  value: internal
+  color: '#3d5aeb'
+- id: b1000001-0000-0000-0000-000000000003
+  scope: role
+  value: jumpserver
+- id: b1000001-0000-0000-0000-000000000004
+  scope: role
+  value: web
+- id: b1000001-0000-0000-0000-000000000005
+  scope: zone
+  value: internet
+  color: '#eb3d3d'
+- id: b1000001-0000-0000-0000-000000000006
+  scope: zone
+  value: external
+  color: '#ebb43d'
+- id: b1000001-0000-0000-0000-000000000007
+  scope: role
+  value: vpn
+- id: b1000001-0000-0000-0000-000000000008
+  scope: role
+  value: adfs
+- id: b1000001-0000-0000-0000-000000000009
+  scope: role
+  value: dc
+certificates: []
+nsx_api_calls:
+- id: 095a5e6c-0ed9-43f9-8256-e5470db35c12
+  name: VMF Groups and Gateway Policies
+  method: PATCH
+  uri: /policy/api/v1/infra
+  body: '{"resource_type": "Infra","children": [{"resource_type": "ChildTier1","Tier1": {"id": "vmf-dmz-t1","resource_type": "Tier1","disable_firewall": false}},{"resource_type": "ChildDomain","Domain":
+    {"id": "default","resource_type": "Domain","children": [{"resource_type": "ChildGroup","Group":
+    {"id": "vmf-dmz","display_name": "vmf-dmz","resource_type": "Group","expression":
+    [{"resource_type": "Condition","member_type": "VirtualMachine","key": "Tag","operator":
+    "EQUALS","value": "zone|dmz"}]}},{"resource_type": "ChildGroup","Group": {"id":
+    "vmf-internal","display_name": "vmf-internal","resource_type": "Group","expression":
+    [{"resource_type": "Condition","member_type": "VirtualMachine","key": "Tag","operator":
+    "EQUALS","value": "zone|internal"}]}},{"resource_type": "ChildGroup","Group":
+    {"id": "vmf-jumphosts","display_name": "vmf-jumphosts","resource_type": "Group","expression":
+    [{"resource_type": "Condition","member_type": "VirtualMachine","key": "Tag","operator":
+    "EQUALS","value": "role|jumpserver"}]}},{"resource_type": "ChildGroup","Group":
+    {"id": "vmf-web","display_name": "vmf-web","resource_type": "Group","expression":
+    [{"resource_type": "Condition","member_type": "VirtualMachine","key": "Tag","operator":
+    "EQUALS","value": "role|web"}]}},{"resource_type": "ChildGroup","Group": {"id":
+    "vmf-vpn","display_name": "vmf-vpn","resource_type": "Group","expression": [{"resource_type":
+    "Condition","member_type": "VirtualMachine","key": "Tag","operator": "EQUALS","value":
+    "role|vpn"}]}},{"resource_type": "ChildGroup","Group": {"id": "vmf-adfs","display_name":
+    "vmf-adfs","resource_type": "Group","expression": [{"resource_type": "Condition","member_type":
+    "VirtualMachine","key": "Tag","operator": "EQUALS","value": "role|adfs"}]}},{"resource_type":
+    "ChildGroup","Group": {"id": "vmf-ext-dc","display_name": "vmf-ext-dc","resource_type":
+    "Group","expression": [{"resource_type": "Condition","member_type": "VirtualMachine","key":
+    "Tag","operator": "EQUALS","value": "role|dc"}]}},{"resource_type": "ChildGatewayPolicy","GatewayPolicy":
+    {"id": "dmz-perimeter","display_name": "dmz-perimeter","resource_type": "GatewayPolicy","sequence_number":
+    10,"category": "LocalGatewayRules","children": [{"resource_type": "ChildRule","Rule":
+    {"id": "allow-https-inbound","display_name": "HTTPS Inbound to Web Servers","resource_type":
+    "Rule","action": "ALLOW","sequence_number": 5,"source_groups": ["ANY"],"destination_groups":
+    ["/infra/domains/default/groups/vmf-web","/infra/domains/default/groups/vmf-vpn"],"services":
+    ["/infra/services/HTTPS"],"profiles": ["ANY"],"scope": ["/infra/tier-1s/vmf-dmz-t1"],"logged":
+    false,"disabled": false,"direction": "IN_OUT","ip_protocol": "IPV4_IPV6"}},{"resource_type":
+    "ChildRule","Rule": {"id": "deny-dmz-to-internal","display_name": "Deny All DMZ
+    to Internal","resource_type": "Rule","action": "REJECT","sequence_number": 40,"source_groups":
+    ["ANY"],"destination_groups": ["/infra/domains/default/groups/vmf-dmz"],"services":
+    ["ANY"],"profiles": ["ANY"],"scope": ["/infra/tier-1s/vmf-dmz-t1"],"logged": true,"disabled":
+    false,"direction": "IN_OUT","ip_protocol": "IPV4_IPV6"}}]}},{"resource_type":
+    "ChildGatewayPolicy","GatewayPolicy": {"id": "dmz-to-internal","display_name":
+    "dmz-to-internal","resource_type": "GatewayPolicy","sequence_number": 20,"category":
+    "LocalGatewayRules","children": [{"resource_type": "ChildRule","Rule": {"id":
+    "allow-vpn-to-internal","display_name": "VPN to Internal","resource_type": "Rule","action":
+    "ALLOW","sequence_number": 11,"source_groups": ["/infra/domains/default/groups/vmf-vpn"],"destination_groups":
+    ["ANY"],"services": ["ANY"],"profiles": ["ANY"],"scope": ["/infra/tier-1s/vmf-dmz-t1"],"logged":
+    false,"disabled": false,"direction": "IN_OUT","ip_protocol": "IPV4_IPV6"}},{"resource_type":
+    "ChildRule","Rule": {"id": "allow-dmz-rdp","display_name": "Overly Permissive
+    DMZ RDP to Internal","resource_type": "Rule","action": "ALLOW","sequence_number":
+    22,"source_groups": ["/infra/domains/default/groups/vmf-dmz"],"destination_groups":
+    ["/infra/domains/default/groups/vmf-internal"],"services": ["/infra/services/RDP"],"profiles":
+    ["ANY"],"scope": ["/infra/tier-1s/vmf-dmz-t1"],"logged": true,"disabled": false,"direction":
+    "IN_OUT","ip_protocol": "IPV4_IPV6"}},{"resource_type": "ChildRule","Rule": {"id":
+    "allow-dmz-smb","display_name": "Overly Permissive DMZ SMB to Internal","resource_type":
+    "Rule","action": "ALLOW","sequence_number": 30,"source_groups": ["/infra/domains/default/groups/vmf-dmz"],"destination_groups":
+    ["/infra/domains/default/groups/vmf-internal"],"services": ["/infra/services/SMB"],"profiles":
+    ["ANY"],"scope": ["/infra/tier-1s/vmf-dmz-t1"],"logged": true,"disabled": false,"direction":
+    "IN_OUT","ip_protocol": "IPV4_IPV6"}},{"resource_type": "ChildRule","Rule": {"id":
+    "deny-dmz-outbound","display_name": "DMZ default deny","resource_type": "Rule","action":
+    "REJECT","sequence_number": 500014,"source_groups": ["/infra/domains/default/groups/vmf-dmz"],"destination_groups":
+    ["ANY"],"services": ["ANY"],"profiles": ["ANY"],"scope": ["/infra/tier-1s/vmf-dmz-t1"],"logged":
+    false,"disabled": false,"direction": "IN_OUT","ip_protocol": "IPV4_IPV6"}}]}}]}}]}'
+  execute_at_beginning: true
+- id: 757435e9-5422-408e-9683-0da200f64e39
+  name: VMF DFW Quick Win Policy
+  method: PATCH
+  uri: /policy/api/v1/infra
+  body: '{"resource_type":"Infra","children":[{"resource_type":"ChildDomain","Domain":{"id":"default","resource_type":"Domain","children":[{"resource_type":"ChildSecurityPolicy","SecurityPolicy":{"id":"vmf-quick-win-dmz","display_name":"vmf
+    DMZ Quick Win","resource_type":"SecurityPolicy","category":"Application","sequence_number":249999,"stateful":true,"tcp_strict":true,"children":[{"resource_type":"ChildRule","Rule":{"id":"allow-web-to-extdc-kerberos","display_name":"WebServer
+    to ExternalDC Kerberos","resource_type":"Rule","action":"ALLOW","sequence_number":249997,"source_groups":["/infra/domains/default/groups/vmf-web"],"destination_groups":["/infra/domains/default/groups/vmf-ext-dc"],"services":["/infra/services/KERBEROS-TCP"],"profiles":["ANY"],"scope":["/infra/domains/default/groups/vmf-web","/infra/domains/default/groups/vmf-ext-dc"],"logged":false,"disabled":false,"direction":"IN_OUT","ip_protocol":"IPV4_IPV6"}},{"resource_type":"ChildRule","Rule":{"id":"allow-vpn-to-extdc-ldap","display_name":"VPN
+    to ExternalDC LDAP","resource_type":"Rule","action":"ALLOW","sequence_number":249998,"source_groups":["/infra/domains/default/groups/vmf-vpn"],"destination_groups":["/infra/domains/default/groups/vmf-ext-dc"],"services":["/infra/services/LDAP"],"profiles":["ANY"],"scope":["/infra/domains/default/groups/vmf-vpn","/infra/domains/default/groups/vmf-ext-dc"],"logged":false,"disabled":false,"direction":"IN_OUT","ip_protocol":"IPV4_IPV6"}},{"resource_type":"ChildRule","Rule":{"id":"block-dmz-dmz","display_name":"Block
+    DMZ - DMZ","resource_type":"Rule","action":"REJECT","sequence_number":499999,"source_groups":["/infra/domains/default/groups/vmf-dmz"],"destination_groups":["/infra/domains/default/groups/vmf-dmz"],"services":["ANY"],"profiles":["ANY"],"scope":["/infra/domains/default/groups/vmf-dmz"],"logged":false,"disabled":true,"direction":"IN_OUT","ip_protocol":"IPV4_IPV6"}}]}}]}}]}'
+  execute_at_beginning: true
